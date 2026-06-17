@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimalism Premium Worksheet</title>
+<style>
+:root{
+--bg1:#eef6ff;--bg2:#f7ecff;--accent:#7c3aed;--accent2:#3b82f6;
+}
+*{box-sizing:border-box}
+body{
+font-family:Segoe UI,Arial,sans-serif;
+margin:0;
+background:linear-gradient(135deg,var(--bg1),var(--bg2));
+color:#222;
+}
+.hero{text-align:center;padding:40px 20px}
+.card{
+max-width:1100px;margin:20px auto;padding:24px;
+background:rgba(255,255,255,.82);
+backdrop-filter:blur(12px);
+border-radius:24px;
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+.progress-wrap{max-width:1100px;margin:0 auto 20px;padding:0 20px}
+.progress{height:18px;background:#ddd;border-radius:20px;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.wordbank span{
+display:inline-block;margin:6px;padding:8px 14px;border-radius:20px;
+background:#ecebff;font-weight:600;
+}
+.blank{width:140px;border:none;border-bottom:2px solid #666;background:transparent;padding:4px}
+.correct{border-bottom-color:#16a34a;color:#16a34a}
+.incorrect{border-bottom-color:#dc2626;color:#dc2626}
+.btn{
+border:none;padding:10px 16px;border-radius:12px;cursor:pointer;
+background:linear-gradient(90deg,var(--accent2),var(--accent));color:white
+}
+.q{padding:14px;background:#fafafa;border-radius:14px;margin:10px 0}
+.yes.active{background:#22c55e!important}
+.no.active{background:#ef4444!important}
+#focusOverlay{
+display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);
+align-items:center;justify-content:center;z-index:9999
+}
+#focusWord{
+background:white;padding:60px;border-radius:24px;font-size:56px;font-weight:bold
+}
+.resultbox{margin-top:15px;padding:18px;border-radius:14px}
+.green{background:#ecfdf5;border-left:6px solid #16a34a}
+.yellow{background:#fffbeb;border-left:6px solid #f59e0b}
+canvas{position:fixed;inset:0;pointer-events:none}
+textarea{width:100%;min-height:100px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+<h1>🌿 MINIMALISM</h1>
+<p>Living with less, focusing on what matters most.</p>
+</div>
+
+<div class="progress-wrap">
+<div class="progress"><div class="bar" id="bar"></div></div>
+</div>
+
+<div class="card">
+<h2>Activity 1: Fill in the blanks</h2>
+<div class="wordbank">
+<span>principles</span><span>simplified</span><span>reducing</span>
+<span>aligning</span><span>lifestyle</span><span>conscious</span>
+</div>
+
+<p>Minimalism is a <input class="blank" data-a="lifestyle"> that focuses on maximizing well-being and purpose by intentionally <input class="blank" data-a="reducing"> possessions and living with less.</p>
+<p>The core <input class="blank" data-a="principles"> of minimalism include.</p>
+<p>Minimalists strive to make <input class="blank" data-a="conscious"> choices.</p>
+<p>Minimalists embrace a <input class="blank" data-a="simplified"> lifestyle.</p>
+<p>Minimalism is about <input class="blank" data-a="aligning"> your possessions and activities with your values and goals.</p>
+
+<button class="btn" onclick="checkA1()">Check Answers</button>
+<button class="btn" onclick="resetA1()">Reset</button>
+<p id="a1"></p>
+<p><b>Highlight any word and press F to focus.</b></p>
+</div>
+
+<div class="card">
+<h2>Activity 2: Minimalism Questionnaire</h2>
+<div id="questions"></div>
+<button class="btn" onclick="analyze()">Analyze Results</button>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>Discussion</h2>
+<details><summary>Benefits of minimalism</summary>
+<ul><li>Less stress</li><li>Save money</li><li>Better focus</li><li>More freedom</li><li>Better mental health</li></ul>
+</details>
+<details><summary>How can we follow a minimalist lifestyle?</summary>
+<ul><li>Declutter regularly</li><li>Buy less</li><li>Limit screen time</li><li>Prioritize relationships</li></ul>
+</details>
+</div>
+
+<div class="card">
+<h2>🎯 My Minimalism Goal</h2>
+<select><option>My room</option><option>My phone</option><option>My schedule</option><option>My spending habits</option><option>My social media use</option></select>
+<textarea placeholder="My first step will be..."></textarea>
+</div>
+
+<div class="card">
+<button class="btn" onclick="finish()">🏆 Complete Worksheet</button>
+<div id="cert"></div>
+</div>
+
+<div id="focusOverlay"><div id="focusWord"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+const qs=[
+["Material","Do I own more things than I use or need?"],
+["Material","Do I have difficulty decluttering my belongings?"],
+["Material","Do I justify my purchases by telling myself that I need them?"],
+["Material","Do I feel guilty about spending money?"],
+["Digital","Do I have more digital files than I can keep track of?"],
+["Digital","Do I receive a lot of unnecessary emails or notifications?"],
+["Digital","Do I spend too much time on social media?"],
+["Digital","Do I find it difficult to focus because of digital distractions?"],
+["Time","Do I have too many commitments?"],
+["Time","Do I feel overwhelmed by my schedule?"],
+["Time","Do I say yes to things I don't really want to do?"],
+["Time","Do I feel guilty about taking time for myself?"],
+["Relationships","Do I have draining relationships?"],
+["Relationships","Do I feel supported and loved?"],
+["Relationships","Do I spend enough time with loved ones?"],
+["Relationships","Do I prioritize relationships?"],
+["Wellbeing","Do I feel stressed or overwhelmed?"],
+["Wellbeing","Am I happy with my life?"],
+["Wellbeing","Do I live in alignment with my values?"],
+["Wellbeing","Do I make the most of my time and energy?"]
+];
+const answers=new Array(20).fill(null);
+const q=document.getElementById("questions");
+qs.forEach((x,i)=>{
+const d=document.createElement("div");
+d.className="q";
+d.innerHTML=`${i+1}. ${x[1]}<br><br>
+<button class="btn yes" onclick="pick(${i},'Yes',this)">Yes</button>
+<button class="btn no" onclick="pick(${i},'No',this)">No</button>`;
+q.appendChild(d);
+});
+
+function pick(i,v,el){
+answers[i]=v;
+el.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+el.classList.add('active');
+progress();
+}
+
+function checkA1(){
+let s=0;
+document.querySelectorAll('.blank').forEach(i=>{
+i.classList.remove('correct','incorrect');
+if(i.value.trim().toLowerCase()==i.dataset.a){s++;i.classList.add('correct');}
+else{i.classList.add('incorrect');}
+});
+document.getElementById('a1').innerHTML='Score: '+s+'/5';
+}
+function resetA1(){
+document.querySelectorAll('.blank').forEach(i=>{i.value='';i.classList.remove('correct','incorrect')});
+progress();
+}
+
+function analyze(){
+let yes=answers.filter(a=>a==='Yes').length;
+let no=answers.filter(a=>a==='No').length;
+
+let msg='';
+if(yes<5) msg='🌿 Strong Minimalist';
+else if(yes<10) msg='✨ Moderate Minimalist';
+else if(yes<15) msg='⚠️ Cluttered Lifestyle';
+else msg='🚨 Overloaded Lifestyle';
+
+let groups={Material:0,Digital:0,Time:0,Relationships:0,Wellbeing:0};
+answers.forEach((a,i)=>{if(a==='Yes') groups[qs[i][0]]++;});
+let top=Object.keys(groups).reduce((a,b)=>groups[a]>groups[b]?a:b);
+
+let advice=(yes>=10)?
+`<div class="resultbox yellow">
+<p>If you answered <b>“yes”</b> to 10 questions or more, it may be a sign that you are not following a minimalist lifestyle.</p>
+<p>However, it is important to remember that <b>minimalism is a journey, not a destination.</b></p>
+<p>It takes time and effort to make a change in your lifestyle. Start by making small changes and gradually work your way towards a more minimalist lifestyle.</p>
+</div>`:
+`<div class="resultbox green">
+<p>Your answers suggest that you already have several habits that support a minimalist lifestyle.</p>
+<p>Keep focusing on what truly matters and continue making intentional choices every day.</p>
+</div>`;
+
+document.getElementById('result').innerHTML=`
+<h2>${msg}</h2>
+<p>YES: ${yes} | NO: ${no}</p>
+<p>Score: ${yes}/20</p>
+<p><b>Top area needing improvement:</b> ${top}</p>
+${advice}`;
+}
+
+function progress(){
+let b=[...document.querySelectorAll('.blank')].filter(x=>x.value.trim()).length;
+let q=answers.filter(Boolean).length;
+document.getElementById('bar').style.width=((b+q)/25*100)+'%';
+}
+document.querySelectorAll('.blank').forEach(i=>i.addEventListener('input',progress));
+
+document.addEventListener('keydown',e=>{
+if(e.key.toLowerCase()==='f'){
+let t=window.getSelection().toString().trim();
+if(t){
+focusWord.textContent=t;
+focusOverlay.style.display='flex';
+}
+}
+if(e.key==='Escape') focusOverlay.style.display='none';
+});
+focusOverlay.onclick=()=>focusOverlay.style.display='none';
+
+function finish(){
+cert.innerHTML=`<div class="resultbox green">
+<h2>CERTIFICATE OF COMPLETION</h2>
+<p>This certifies that __________________________</p>
+<p>has completed the MINIMALISM REFLECTION WORKSHEET</p>
+<p>Date: ${new Date().toLocaleDateString()}</p>
+</div>`;
+confetti();
+}
+
+function confetti(){
+const c=document.getElementById('confetti'),ctx=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+let p=[...Array(150)].map(()=>({x:Math.random()*c.width,y:-20,v:2+Math.random()*4,s:4+Math.random()*5}));
+let t=setInterval(()=>{
+ctx.clearRect(0,0,c.width,c.height);
+p.forEach(o=>{o.y+=o.v;ctx.fillRect(o.x,o.y,o.s,o.s);});
+if(p.every(o=>o.y>c.height)) clearInterval(t);
+},16);
+}
+</script>
+</body>
+</html>
